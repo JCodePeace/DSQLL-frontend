@@ -12,7 +12,6 @@ const emit = defineEmits<{
 const editorEl = ref<HTMLDivElement>()
 const view = shallowRef<EditorView>()
 
-// Colors come from the Nuxt UI variables, so the editor follows light and dark mode.
 const theme = EditorView.theme({
   '&': { backgroundColor: 'var(--ui-bg)', color: 'var(--ui-text)', fontSize: '14px' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', minHeight: '12rem' },
@@ -22,7 +21,6 @@ const theme = EditorView.theme({
   '&.cm-focused': { outline: 'none' }
 })
 
-// Ctrl+Enter (Cmd+Enter on macOS) submits the query.
 const submitKey = EditorView.domEventHandlers({
   keydown: event => {
     if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) {
@@ -61,19 +59,6 @@ watch(query, value => {
     editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } })
   }
 })
-
-// Moves the cursor to a 1-based character position, e.g. of a PostgreSQL error.
-function focusAt(position: number) {
-  const editor = view.value
-  if (!editor) {
-    return
-  }
-  const anchor = Math.min(Math.max(position - 1, 0), editor.state.doc.length)
-  editor.dispatch({ selection: { anchor }, scrollIntoView: true })
-  editor.focus()
-}
-
-defineExpose({ focusAt })
 </script>
 
 <template>

@@ -24,7 +24,7 @@ const description = computed(() => renderMarkdown(props.task.description))
       />
     </div>
 
-    <!-- eslint-disable vue/no-v-html -- markdown-it with html disabled -->
+    <!-- eslint-disable vue/no-v-html -->
     <div
       class="prose prose-sm max-w-none dark:prose-invert"
       v-html="description"

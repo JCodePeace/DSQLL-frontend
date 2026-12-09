@@ -10,20 +10,20 @@ const props = defineProps<{
   solved: number[]
 }>()
 
-// One group per topic: the topic title as a label, its tasks as links.
-const items = computed<NavigationMenuItem[][]>(() =>
-  props.topics.map(topic => [
-    { label: topic.title, type: 'label' },
-    ...props.tasks
-      .filter(task => task.topicId === topic.id)
-      .map(task => ({
-        label: task.title,
-        to: { path: '/', query: { task: String(task.id) } },
-        active: task.id === props.selectedTaskId,
-        icon: props.solved.includes(task.id) ? 'i-lucide-circle-check' : 'i-lucide-circle'
-      }))
-  ])
-)
+const items = computed(() => {
+  const groups: NavigationMenuItem[][] = []
+  for (const topic of props.topics) {
+    const topicTasks = props.tasks.filter(task => task.topicId === topic.id)
+    const links: NavigationMenuItem[] = topicTasks.map(task => ({
+      label: task.title,
+      to: { path: '/', query: { task: String(task.id) } },
+      active: task.id === props.selectedTaskId,
+      icon: props.solved.includes(task.id) ? 'i-lucide-circle-check' : 'i-lucide-circle'
+    }))
+    groups.push([{ label: topic.title, type: 'label' }, ...links])
+  }
+  return groups
+})
 </script>
 
 <template>

@@ -5,6 +5,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { routes, handleHotUpdate } from 'vue-router/auto-routes'
 import { createHead } from '@unhead/vue/client'
 import ui from '@nuxt/ui/vue-plugin'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 
 import App from './App.vue'
 
@@ -19,6 +20,7 @@ const router = createRouter({
 app.use(head)
 app.use(router)
 app.use(ui)
+app.use(VueQueryPlugin)
 
 app.mount('#app')
 

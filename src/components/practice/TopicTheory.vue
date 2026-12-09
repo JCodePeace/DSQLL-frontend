@@ -17,7 +17,7 @@ const theory = computed(() => renderMarkdown(props.topic.theoryMd.replace(/^#\s+
       :title="topic.title"
       :ui="{ root: 'border-none py-0' }"
     />
-    <!-- eslint-disable vue/no-v-html -- markdown-it with html disabled -->
+    <!-- eslint-disable vue/no-v-html -->
     <div
       v-if="topic.theoryMd"
       class="mt-4 prose prose-sm max-w-none dark:prose-invert"

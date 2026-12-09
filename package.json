@@ -11,10 +11,11 @@
   },
   "dependencies": {
     "@codemirror/lang-sql": "^6.10.0",
-    "@electric-sql/pglite": "^0.5.8",
     "@nuxt/ui": "^4.11.1",
+    "@tanstack/vue-query": "^5.108.7",
     "@unhead/vue": "^3.4.1",
     "@vueuse/core": "^14.4.0",
+    "axios": "^1.22.0",
     "codemirror": "^6.0.2",
     "markdown-it": "^15.0.2",
     "tailwindcss": "^4.3.3",

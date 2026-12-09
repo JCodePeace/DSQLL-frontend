@@ -38,13 +38,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/labs/lab-1': RouteRecordInfo<
-      '/labs/lab-1',
-      '/labs/lab-1',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/lessons/all-lessons': RouteRecordInfo<
       '/lessons/all-lessons',
       '/lessons/all-lessons',
@@ -75,14 +68,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index.vue': {
       routes:
         | '/'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/labs/lab-1.vue': {
-      routes:
-        | '/labs/lab-1'
       views:
         | never
       pathParamNames:
