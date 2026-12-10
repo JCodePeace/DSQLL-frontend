@@ -1,14 +1,24 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { errorMessage } from '../api/client'
 import { useTask, useTasks, useTopics } from '../api/content.service'
+import { useSubmitQuery } from '../api/submission.service'
+import type { SubmissionResponse } from '../api/types'
+import { useQueryDrafts } from '../composables/use-query-drafts'
 import { useSolvedTasks } from '../composables/use-solved-tasks'
+import { useStudentId } from '../composables/use-student-id'
 
 const route = useRoute('/')
 const { data: topics, error: topicsError, isPending: topicsPending } = useTopics()
 const { data: tasks, error: tasksError, isPending: tasksPending } = useTasks()
 const solved = useSolvedTasks()
+const studentId = useStudentId()
+const drafts = useQueryDrafts()
+const { mutate, isPending: submitting, error: submitError, variables } = useSubmitQuery()
+
+// Last submission per task, in memory only.
+const results = ref<Record<number, SubmissionResponse>>({})
 
 const selectedTaskId = computed(() => {
   const list = tasks.value ?? []
@@ -33,6 +43,34 @@ const selectedTopic = computed(() => {
 const { data: task, error: taskError, isPending: taskPending } = useTask(selectedTaskId)
 
 const loadError = computed(() => topicsError.value ?? tasksError.value)
+
+const query = computed({
+  get: () => (selectedTaskId.value === undefined ? '' : drafts.value[selectedTaskId.value] ?? ''),
+  set: (text) => {
+    if (selectedTaskId.value !== undefined) {
+      drafts.value[selectedTaskId.value] = text
+    }
+  }
+})
+
+const lastResult = computed(() => (selectedTaskId.value === undefined ? undefined : results.value[selectedTaskId.value]))
+
+const showSubmitError = computed(() => submitError.value !== null && variables.value?.taskId === selectedTaskId.value)
+
+function submit() {
+  const taskId = selectedTaskId.value
+  if (taskId === undefined || query.value.trim() === '' || submitting.value) {
+    return
+  }
+  mutate({ taskId, studentId: studentId.value, query: query.value }, {
+    onSuccess: (response) => {
+      results.value[taskId] = response
+      if (response.status === 'match' && !solved.value.includes(taskId)) {
+        solved.value = [...solved.value, taskId]
+      }
+    }
+  })
+}
 </script>
 
 <template>
@@ -92,10 +130,39 @@ const loadError = computed(() => topicsError.value ?? tasksError.value)
           v-else-if="taskPending"
           class="h-40"
         />
-        <TaskStatement
-          v-else-if="task"
-          :task="task"
-        />
+        <template v-else-if="task">
+          <TaskStatement :task="task" />
+
+          <section class="space-y-3">
+            <SqlEditor
+              v-model="query"
+              @submit="submit"
+            />
+            <div class="flex items-center gap-3">
+              <UButton
+                label="Submit"
+                icon="i-lucide-play"
+                :loading="submitting"
+                :disabled="query.trim() === ''"
+                @click="submit"
+              />
+              <span class="text-sm text-muted">or Ctrl+Enter</span>
+            </div>
+          </section>
+
+          <UAlert
+            v-if="showSubmitError"
+            color="error"
+            variant="subtle"
+            icon="i-lucide-circle-alert"
+            title="Could not submit the query."
+            :description="errorMessage(submitError)"
+          />
+          <SubmissionResult
+            v-else-if="lastResult"
+            :submission="lastResult"
+          />
+        </template>
       </UPageBody>
     </UPage>
   </UContainer>
