@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { errorMessage } from '../api/client'
 import { useTask, useTasks, useTopics } from '../api/content.service'
 import { useSubmitQuery } from '../api/submission.service'
-import type { SubmissionResponse } from '../api/types'
+import type { FeedbackHintResponse, SubmissionResponse } from '../api/types'
 import { useQueryDrafts } from '../composables/use-query-drafts'
 import { useSolvedTasks } from '../composables/use-solved-tasks'
 import { useStudentId } from '../composables/use-student-id'
@@ -19,6 +19,8 @@ const { mutate, isPending: submitting, error: submitError, variables } = useSubm
 
 // Last submission per task, in memory only.
 const results = ref<Record<number, SubmissionResponse>>({})
+// Explanations and hints per task in time order
+const answers = ref<Record<number, FeedbackHintResponse[]>>({})
 
 const selectedTaskId = computed(() => {
   const list = tasks.value ?? []
@@ -56,6 +58,10 @@ const query = computed({
 const lastResult = computed(() => (selectedTaskId.value === undefined ? undefined : results.value[selectedTaskId.value]))
 
 const showSubmitError = computed(() => submitError.value !== null && variables.value?.taskId === selectedTaskId.value)
+
+function addAnswer(taskId: number, answer: FeedbackHintResponse) {
+  answers.value[taskId] = [...(answers.value[taskId] ?? []), answer]
+}
 
 function submit() {
   const taskId = selectedTaskId.value
@@ -161,6 +167,13 @@ function submit() {
           <SubmissionResult
             v-else-if="lastResult"
             :submission="lastResult"
+          />
+
+          <FeedbackHints
+            :task-id="task.id"
+            :can-explain="lastResult !== undefined"
+            :answers="answers[task.id] ?? []"
+            @answer="addAnswer"
           />
         </template>
       </UPageBody>

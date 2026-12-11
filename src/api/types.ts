@@ -47,3 +47,12 @@ export interface SubmissionResponse {
   expected: ResultTable | null
   diff: SubmissionDiff | null
 }
+
+export type FeedbackHintType = 'feedback' | 'hint'
+
+export interface FeedbackHintResponse {
+  type: FeedbackHintType
+  content: string
+  blocked: boolean
+  level?: number
+}

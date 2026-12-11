@@ -11,3 +11,11 @@ export function errorMessage(error: unknown): string {
   }
   return String(error)
 }
+
+// The backend error code, or the HTTP status when the body has none (e.g. a proxy 429).
+export function errorCode(error: unknown): string | undefined {
+  if (axios.isAxiosError<{ error?: { code?: string } }>(error)) {
+    return error.response?.data?.error?.code ?? error.response?.status?.toString()
+  }
+  return undefined
+}
